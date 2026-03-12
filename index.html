@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Scouting Report Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b1120;
+    --navy-mid: #131b2e;
+    --navy-light: #1c2540;
+    --surface: #f7f8fa;
+    --surface-alt: #eef0f4;
+    --panel: #ffffff;
+    --text: #1a1d26;
+    --text-secondary: #5a6178;
+    --text-muted: #8b91a5;
+    --border: #e0e3eb;
+    --accent: #ef4444;
+    --blue: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --indigo: #4f46e5;
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--accent);
+  }
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: #7a83a0;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .header-right { text-align: right; }
+  .header-right label {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: #7a83a0;
+    display: block;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+  }
+  .header-right select {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 8px 16px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    background: var(--navy-mid);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .header-right select:hover { border-color: #f87171; }
+  .header-right select option { background: var(--navy-mid); }
+
+  /* ── MATCHUP BANNER ── */
+  #matchup-banner {
+    display: none;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, #1e293b 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  #matchup-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, rgba(239,68,68,0.08) 100%);
+    pointer-events: none;
+  }
+  .matchup-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 28px 32px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .matchup-team { text-align: center; min-width: 160px; }
+  .matchup-team .team-abbr {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+  }
+  .matchup-team .team-name {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .matchup-team .team-record {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: #94a3b8;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .matchup-team .team-role {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .matchup-vs {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+  }
+  .matchup-meta {
+    width: 100%;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #64748b;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 14px;
+    font-weight: 500;
+  }
+  .scouting-label {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 5px 16px;
+    border-radius: 3px;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 10px;
+  }
+
+  /* ── OPPONENT PROFILE ── */
+  #opp-profile {
+    display: none;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+  }
+  .opp-stats-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .opp-stat {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .opp-stat strong { color: var(--text); font-weight: 700; }
+  .opp-recent { display: flex; gap: 4px; align-items: center; }
+  .opp-game-pip {
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .pip-w { background: #16a34a; }
+  .pip-l { background: #dc2626; }
+
+  /* ── FILTER CONTROLS ── */
+  .controls {
+    background: var(--navy);
+    padding: 14px 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 32px;
+  }
+  @media (max-width: 700px) { .filter-grid { grid-template-columns: 1fr; } }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 3px 0;
+  }
+  .filter-label {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #7a83a0;
+    min-width: 82px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .filter-options {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  /* Pill-style toggle buttons */
+  .filter-options input[type="checkbox"],
+  .filter-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .filter-options label {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #94a3b8;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    white-space: nowrap;
+    padding: 6px 14px;
+    border-radius: 3px;
+    background: var(--navy-light);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .filter-options label:hover {
+    background: #243050;
+    color: #cbd5e1;
+  }
+  /* Multi-select (checkbox) pills — active = solid blue */
+  .filter-options label:has(input[type="checkbox"]:checked) {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    font-weight: 600;
+  }
+  /* Exclusive (radio) pills — active = solid red */
+  .filter-options label:has(input[type="radio"]:checked) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  /* "All" toggle button for multi-select groups */
+  .filter-all-btn {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 3px;
+    background: transparent;
+    border: 1px dashed rgba(255,255,255,0.15);
+    transition: all 0.12s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .filter-all-btn:hover {
+    color: #cbd5e1;
+    border-color: rgba(255,255,255,0.3);
+  }
+  /* Separator between All btn and individual pills */
+  .filter-sep {
+    width: 1px;
+    height: 20px;
+    background: rgba(255,255,255,0.12);
+    margin: 0 4px;
+  }
+  .range-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .range-display input[type="range"] {
+    width: 150px;
+    accent-color: var(--accent);
+  }
+  .range-display span {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.3rem;
+    min-width: 24px;
+    text-align: center;
+    color: #fff;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    padding: 24px 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* Context banner — persistent bar under header */
+  .context-banner {
+    background: linear-gradient(135deg, #1a2744 0%, #0f1a30 100%);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(239,68,68,0.25);
+  }
+  .context-banner .context-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #fff;
+  }
+  .context-banner .context-title span {
+    color: var(--accent);
+  }
+  .context-banner .context-detail {
+    font-size: 0.92rem;
+    color: #94a3b8;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .context-banner .context-detail strong {
+    color: #e2e8f0;
+  }
+
+  .summary-line {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .summary-line strong { color: var(--text); }
+
+  /* ── STAT CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    border-top: 4px solid #ccc;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .card .card-label {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .card .card-pct {
+    font-family: var(--font-display);
+    font-size: 3.2rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .card .card-count {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .card .card-sub {
+    font-size: 0.88rem;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .card.run        { border-top-color: var(--blue); }
+  .card.short-pass { border-top-color: var(--green); }
+  .card.long-pass  { border-top-color: var(--amber); }
+  .card.run .card-pct        { color: var(--blue); }
+  .card.short-pass .card-pct { color: var(--green); }
+  .card.long-pass .card-pct  { color: var(--amber); }
+
+  .card.strong-tendency {
+    background: #fffbeb;
+    border-top-width: 5px;
+    box-shadow: 0 0 0 1px #fbbf24, 0 4px 12px rgba(217,119,6,0.15);
+  }
+  .card.strong-tendency .card-label::after {
+    content: " \2014 TENDENCY";
+    color: #b45309;
+    font-weight: 800;
+  }
+
+  /* ── TWO-COL LAYOUT ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .panel h3 {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── HORIZONTAL BARS ── */
+  .h-bar-group { margin-bottom: 12px; }
+  .h-bar-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+  }
+  .h-bar-track {
+    background: var(--surface-alt);
+    border-radius: 3px;
+    height: 28px;
+    overflow: hidden;
+  }
+  .h-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+    transition: width 0.3s;
+    min-width: 0;
+  }
+
+  /* ── DIRECTION BARS ── */
+  .dir-bar {
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    height: 42px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .dir-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    min-width: 0;
+    transition: width 0.3s;
+  }
+  .dir-left   { background: var(--blue); }
+  .dir-middle { background: var(--indigo); }
+  .dir-right  { background: #7c3aed; }
+  .dir-bar-empty {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    background: var(--surface-alt);
+    border-radius: 4px;
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── TABLES ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 0.88rem;
+  }
+  th {
+    background: var(--navy);
+    color: #cbd5e1;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  tr:nth-child(even) { background: var(--surface); }
+  tr:hover { background: #edf0f7; }
+  td.highlight {
+    background: #fef9c3;
+    font-weight: 700;
+    color: #92400e;
+  }
+  .td-success { background: #dcfce7; color: #166534; font-weight: 600; }
+  .td-fail { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  .td-td { background: #fef3c7; color: #92400e; font-weight: 700; }
+
+  .breakdown-section { margin-bottom: 24px; }
+
+  /* ── PLAY LOG ── */
+  .playlog-section { margin-bottom: 24px; }
+  .playlog-scroll {
+    max-height: 500px;
+    overflow-y: auto;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .playlog-scroll table {
+    overflow: visible;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 80px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  /* ── LANDING PAGE ── */
+  .landing {
+    text-align: center;
+    padding: 80px 24px 100px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .landing-title {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--navy);
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+  .landing-subtitle {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 36px;
+  }
+  .landing-desc {
+    text-align: left;
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border-left: 4px solid var(--accent);
+  }
+  .landing-desc p {
+    font-size: 1.1rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+  .landing-desc p:last-child { margin-bottom: 0; }
+  .landing-desc strong { color: var(--text); }
+  .landing-steps {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 600px) { .landing-steps { flex-direction: column; } }
+  .landing-step {
+    flex: 1;
+    background: var(--panel);
+    border-radius: 6px;
+    padding: 24px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .step-text {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .step-text strong { color: var(--text); }
+  .landing-cta {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+  }
+  .landing-cta:hover {
+    background: #dc2626;
+    box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ── COLLAPSIBLE ACTIVITY ── */
+  .activity-prompt {
+    background: var(--navy);
+    color: #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .activity-header:hover { background: rgba(255,255,255,0.05); }
+  .activity-header h3 {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin: 0;
+    font-weight: 700;
+  }
+  .activity-toggle {
+    font-size: 0.88rem;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .expand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(239,68,68,0.15);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(239,68,68,0.25);
+    transition: all 0.15s;
+  }
+  .activity-header:hover .expand-badge {
+    background: rgba(239,68,68,0.25);
+  }
+  .activity-prompt.open .expand-badge {
+    background: rgba(255,255,255,0.08);
+    color: #94a3b8;
+    border-color: rgba(255,255,255,0.1);
+  }
+  .expand-badge .chevron {
+    display: inline-block;
+    transition: transform 0.25s;
+    font-size: 0.7rem;
+  }
+  .activity-prompt.open .chevron { transform: rotate(180deg); }
+  .activity-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 0 22px;
+  }
+  .activity-prompt.open .activity-body {
+    max-height: 400px;
+    padding: 0 22px 20px;
+  }
+  .activity-prompt.open .tendency-matrix-body {
+    max-height: 600px;
+  }
+  .activity-body p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+  }
+  .activity-body ol {
+    padding-left: 22px;
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: #94a3b8;
+  }
+  .activity-body ol strong { color: #e2e8f0; }
+
+  /* ── KEY PLAYERS ── */
+  .player-chip {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 12px;
+    margin: 3px 4px 3px 0;
+    font-size: 0.88rem;
+  }
+  .player-chip strong { color: var(--text); }
+  .player-chip .pct { color: var(--text-muted); margin-left: 4px; }
+
+  /* ── TOOLTIPS ── */
+  .tooltip {
+    position: relative;
+    cursor: help;
+    border-bottom: 1px dashed var(--text-muted);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .tooltip .tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    background: var(--navy);
+    color: #e2e8f0;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    padding: 12px 16px;
+    border-radius: 6px;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    text-align: left;
+    z-index: 10;
+    line-height: 1.5;
+    font-weight: 400;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    transition: opacity 0.15s, visibility 0.15s;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+  .hidden { display: none !important; }
+
+  /* ── TENDENCY HEATMAP ── */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(4, 1fr);
+    gap: 3px;
+  }
+  .heatmap-header {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 8px 4px;
+    background: var(--surface-alt);
+    border-radius: 3px;
+  }
+  .heatmap-header:first-child {
+    background: transparent;
+  }
+  .heatmap-row-label {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    background: var(--surface-alt);
+    border-radius: 3px;
+  }
+  .heatmap-cell {
+    border-radius: 4px;
+    padding: 14px 8px;
+    text-align: center;
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .heatmap-cell:hover {
+    transform: scale(1.04);
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .heatmap-cell .cell-run-pct {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .heatmap-cell .cell-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+  }
+  .heatmap-cell .cell-count {
+    font-size: 0.72rem;
+    opacity: 0.65;
+    font-weight: 500;
+  }
+  .heatmap-cell .cell-success {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    font-weight: 600;
+  }
+  .heatmap-cell.cell-empty {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+  }
+  .heatmap-cell.cell-empty .cell-run-pct {
+    font-size: 0.88rem;
+    font-weight: 500;
+    opacity: 0.5;
+  }
+  .heatmap-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .heatmap-legend-bar {
+    width: 180px;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #2563eb 0%, #e2e8f0 50%, #ea580c 100%);
+  }
+
+  /* ── TEMPO CARDS ── */
+  .tempo-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 700px) { .tempo-row { grid-template-columns: 1fr; } }
+  .tempo-card {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--border);
+  }
+  .tempo-card .tempo-val {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--indigo);
+    line-height: 1;
+    min-width: 65px;
+    text-align: center;
+  }
+  .tempo-card .tempo-info {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  .tempo-card .tempo-info strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  .tempo-card .tempo-detail {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* ── LEAGUE AVG BADGE ── */
+  .league-avg {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .league-avg::before {
+    content: "NFL avg: ";
+    font-weight: 700;
+    color: #a0a8c0;
+  }
+
+  /* ── PERSONNEL TABLE ── */
+  .personnel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .personnel-table th {
+    background: var(--surface-alt);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    padding: 9px 10px;
+    text-align: center;
+    border-bottom: 2px solid var(--border);
+  }
+  .personnel-table th:first-child { text-align: left; }
+  .personnel-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--surface-alt);
+    font-weight: 500;
+  }
+  .personnel-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+  }
+  .personnel-table tr:last-child td { border-bottom: none; }
+  .personnel-table tr:hover { background: var(--surface); }
+  .personnel-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>NFL Scouting Report</h1>
+    <p id="season-label">Loading data...</p>
+  </div>
+  <div class="header-right">
+    <label for="team-select">Select Your Team</label>
+    <select id="team-select"><option value="">Choose a team...</option></select>
+  </div>
+</header>
+
+<div class="context-banner" id="context-banner" style="display:none;"></div>
+<div id="matchup-banner"></div>
+<div id="opp-profile"></div>
+
+<div class="controls" id="controls-bar" style="display:none;">
+  <div class="filter-grid">
+    <div class="filter-group">
+      <span class="filter-label">Lookback</span>
+      <div class="range-display">
+        <input type="range" id="lookback-slider" min="4" max="16" value="6">
+        <span id="lookback-value">6</span> games
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Quarter</span>
+      <div class="filter-options">
+        <span class="filter-all-btn" data-group="quarter">All</span>
+        <span class="filter-sep"></span>
+        <label><input type="checkbox" name="quarter" value="1" checked> Q1</label>
+        <label><input type="checkbox" name="quarter" value="2" checked> Q2</label>
+        <label><input type="checkbox" name="quarter" value="3" checked> Q3</label>
+        <label><input type="checkbox" name="quarter" value="4" checked> Q4</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Down</span>
+      <div class="filter-options">
+        <span class="filter-all-btn" data-group="down">All</span>
+        <span class="filter-sep"></span>
+        <label><input type="checkbox" name="down" value="1" checked> 1st</label>
+        <label><input type="checkbox" name="down" value="2" checked> 2nd</label>
+        <label><input type="checkbox" name="down" value="3" checked> 3rd</label>
+        <label><input type="checkbox" name="down" value="4" checked> 4th</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Distance</span>
+      <div class="filter-options">
+        <label><input type="radio" name="distance" value="all" checked> All</label>
+        <label><input type="radio" name="distance" value="short"> Short (1-3)</label>
+        <label><input type="radio" name="distance" value="medium"> Med (4-6)</label>
+        <label><input type="radio" name="distance" value="long"> Long (7-10)</label>
+        <label><input type="radio" name="distance" value="vlong"> 11+</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Field Zone</span>
+      <div class="filter-options">
+        <label><input type="radio" name="zone" value="all" checked> All</label>
+        <label><input type="radio" name="zone" value="own"> Own Territory</label>
+        <label><input type="radio" name="zone" value="opp"> Opp Territory</label>
+        <label><input type="radio" name="zone" value="redzone"> Red Zone</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Situation</span>
+      <div class="filter-options">
+        <label><input type="radio" name="situation" value="all" checked> All</label>
+        <label><input type="radio" name="situation" value="ahead"> Ahead</label>
+        <label><input type="radio" name="situation" value="behind"> Behind</label>
+        <label><input type="radio" name="situation" value="close"> Close (&plusmn;7)</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="loading" class="landing">
+    <h2 class="landing-title">NFL Offensive Scouting Report</h2>
+    <p class="landing-subtitle">Week 18 Game Preparation Simulator</p>
+    <div class="landing-desc">
+      <p>You are a <strong>defensive coordinator</strong> preparing for your final regular-season game. Use this dashboard to study your upcoming opponent's offensive tendencies and find patterns you can exploit.</p>
+      <p>Analyze play-calling splits, down and distance tendencies, personnel packages, and more. Then build a defensive game plan based on what you find.</p>
+    </div>
+    <div class="landing-steps">
+      <div class="landing-step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Select your team</strong> using the dropdown in the top-right corner</div>
+      </div>
+      <div class="landing-step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Use the filters</strong> to isolate specific game situations</div>
+      </div>
+      <div class="landing-step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Find tendencies</strong> where the offense becomes predictable</div>
+      </div>
+    </div>
+    <button class="landing-cta" onclick="var s=document.getElementById('team-select'); s.focus(); if(s.showPicker) { try { s.showPicker(); } catch(e) { s.click(); } } else { s.click(); }">Select a Team to Begin</button>
+  </div>
+
+  <div id="dashboard" class="hidden">
+
+    <div class="activity-prompt" id="activity-prompt">
+      <div class="activity-header" onclick="document.getElementById('activity-prompt').classList.toggle('open')">
+        <h3>Offensive Scouting Activity (10-15 min, pairs)</h3>
+        <div class="activity-toggle">
+          <span class="expand-badge">Click to expand <span class="chevron">&#9660;</span></span>
+        </div>
+      </div>
+      <div class="activity-body">
+        <p>You and your partner are defensive coordinators preparing for Week 18. Your job is to find patterns in this opponent's play-calling that you can exploit.</p>
+        <ol>
+          <li><strong>Pick a team</strong> and explore the filters. Try isolating specific situations: What does this team do on 3rd &amp; Long? In the Red Zone? When trailing?</li>
+          <li><strong>Find 2-3 tendencies</strong> &mdash; a situation where the offense becomes predictable (e.g., "On 3rd &amp; Short they run 80% of the time"). Look for the yellow highlighted cards.</li>
+          <li><strong>For each tendency, discuss:</strong> Why might this be a problem for the offense? What defensive play call would you make to exploit it?</li>
+          <li><strong>Be ready to share</strong> your best finding with the class &mdash; the scenario, the tendency, and your defensive counter.</li>
+        </ol>
+      </div>
+    </div>
+
+    <p class="summary-line" id="summary-line"></p>
+
+    <!-- Down & Distance Tendency Matrix (collapsible, uses base plays) -->
+    <div class="activity-prompt" id="tendency-matrix-panel">
+      <div class="activity-header" onclick="document.getElementById('tendency-matrix-panel').classList.toggle('open')">
+        <h3>Down &amp; Distance Tendency Overview</h3>
+        <div class="activity-toggle">
+          <span style="margin-right:4px;">Run/Pass heatmap across all downs &amp; distances</span>
+          <span class="expand-badge">Click to expand <span class="chevron">&#9660;</span></span>
+        </div>
+      </div>
+      <div class="activity-body tendency-matrix-body">
+        <div id="tendency-matrix"></div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card run" id="card-run">
+        <div class="card-label">Run</div>
+        <div class="card-pct" id="pct-run">&mdash;</div>
+        <div class="card-count" id="count-run"></div>
+        <div class="card-sub" id="sub-run"></div>
+      </div>
+      <div class="card short-pass" id="card-short-pass">
+        <div class="card-label">Short Pass <span class="tooltip">(?)
+          <span class="tooltip-text">Short pass = air yards under 10. Air yards measures the distance the ball travels in the air before being caught, not total yards gained.</span>
+        </span></div>
+        <div class="card-pct" id="pct-short-pass">&mdash;</div>
+        <div class="card-count" id="count-short-pass"></div>
+        <div class="card-sub" id="sub-short-pass"></div>
+      </div>
+      <div class="card long-pass" id="card-long-pass">
+        <div class="card-label">Long Pass <span class="tooltip">(?)
+          <span class="tooltip-text">Long pass = air yards of 10 or more. Deep shots down the field.</span>
+        </span></div>
+        <div class="card-pct" id="pct-long-pass">&mdash;</div>
+        <div class="card-count" id="count-long-pass"></div>
+        <div class="card-sub" id="sub-long-pass"></div>
+      </div>
+    </div>
+
+    <!-- Success & Formation row -->
+    <div class="two-col">
+      <div class="panel">
+        <h3>Success Rate by Play Type <span class="tooltip">(?)
+          <span class="tooltip-text">A play is "successful" if it gains: 40%+ of needed yards on 1st down, 60%+ on 2nd down, or 100%+ on 3rd/4th down. This is a standard football analytics measure of whether an offense is staying on schedule.</span>
+        </span></h3>
+        <div id="success-bars"></div>
+      </div>
+      <div class="panel">
+        <h3>Formation Breakdown</h3>
+        <div id="formation-bars"></div>
+      </div>
+    </div>
+
+    <!-- Direction row -->
+    <div class="two-col">
+      <div class="panel">
+        <h3>Run Direction</h3>
+        <div id="run-dir-bar"></div>
+        <div id="run-gap-detail" style="margin-top:12px;"></div>
+      </div>
+      <div class="panel">
+        <h3>Pass Direction</h3>
+        <div id="pass-dir-bar"></div>
+        <div id="pass-depth-detail" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Key Players -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3>Key Players in This Scenario</h3>
+      <div id="key-players"></div>
+    </div>
+
+    <!-- Tempo & Scramble Panel -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3>Tempo &amp; QB Scramble</h3>
+      <div id="tempo-stats"></div>
+    </div>
+
+    <!-- Personnel Groupings -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3>Personnel Groupings <span class="tooltip">(?)
+        <span class="tooltip-text">Personnel packages describe the skill players on the field. "11" = 1 RB, 1 TE, 3 WR (most common). "12" = 1 RB, 2 TE, 2 WR (heavier set). "21" = 2 RB, 1 TE, 2 WR. The first digit is RBs, the second is TEs. Watch for run/pass tendencies that change by personnel.</span>
+      </span></h3>
+      <div id="personnel-panel"></div>
+    </div>
+
+    <!-- Breakdown tables -->
+    <div class="breakdown-section">
+      <div class="section-title">Breakdown by Down</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Down</th><th>Plays</th>
+            <th>Run %</th><th>Short Pass %</th><th>Long Pass %</th>
+            <th>Success Rate</th><th>Avg Yards</th>
+          </tr>
+        </thead>
+        <tbody id="breakdown-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Play Log -->
+    <div class="playlog-section">
+      <div class="section-title">Play-by-Play Log <span id="playlog-count" style="font-weight:400;color:var(--text-muted);font-size:0.88rem;"></span></div>
+      <div class="playlog-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Wk</th><th>Vs</th><th>Qtr</th><th>Down &amp; Dist</th>
+              <th>Field Pos</th><th>Formation</th><th>Personnel</th><th>Play Type</th>
+              <th>Player</th><th>Direction</th><th>Yards</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="playlog-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
